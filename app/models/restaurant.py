@@ -1,0 +1,69 @@
+import uuid
+from typing import TYPE_CHECKING
+
+from sqlalchemy import Boolean, ForeignKey, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db.base import Base
+from app.models.base_model import TimestampMixin, UUIDMixin
+
+if TYPE_CHECKING:
+    from app.models.user import User
+
+
+class Restaurant(Base, UUIDMixin, TimestampMixin):
+    __tablename__ = "restaurants"
+
+    name: Mapped[str] = mapped_column(
+        String(150),
+        nullable=False,
+        index=True,
+    )
+
+    description: Mapped[str] = mapped_column(
+        String(500),
+        nullable=False,
+    )
+
+    address: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+    )
+
+    city: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+        index=True,
+    )
+
+    state: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+    )
+
+    pincode: Mapped[str] = mapped_column(
+        String(10),
+        nullable=False,
+    )
+
+    image_url: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
+    )
+
+    is_open: Mapped[bool] = mapped_column(
+        Boolean,
+        default=True,
+        nullable=False,
+    )
+
+    owner_id: Mapped[uuid.UUID] = mapped_column(
+    ForeignKey("users.id", ondelete="CASCADE"),
+    nullable=False,
+    index=True,
+
+    )
+
+    owner: Mapped["User"] = relationship(
+        back_populates="restaurants",
+    )

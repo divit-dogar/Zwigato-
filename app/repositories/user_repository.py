@@ -26,8 +26,7 @@ class UserRepository:
         return self.db.scalar(stmt)
 
     def get_by_id(self, user_id: UUID) -> User | None:
-        stmt = select(User).where(User.id == user_id)
-        return self.db.scalar(stmt)
+        return self.db.get(User, user_id)
 
     def update(self, user: User) -> User:
         self.db.commit()

@@ -1,3 +1,4 @@
+from uuid import UUID
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
@@ -23,7 +24,7 @@ class TokenPayload(BaseModel):
 
 
 class UserResponse(BaseModel):
-    id: str
+    id: UUID
     full_name: str
     email: EmailStr
     phone: str
