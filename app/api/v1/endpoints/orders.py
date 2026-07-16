@@ -1,0 +1,79 @@
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
+
+from app.api.dependencies import get_current_user
+from app.db.session import get_db
+from app.models.user import User
+from app.repositories.cart_repository import CartRepository
+from app.repositories.menu_item_repository import MenuItemRepository
+from app.repositories.order_repository import OrderRepository
+from app.schemas.order import (
+    OrderCreate,
+    OrderListResponse,
+    OrderResponse,
+)
+from app.services.order_service import OrderService
+
+router = APIRouter(
+    prefix="/orders",
+    tags=["Orders"],
+)
+
+
+@router.post(
+    "",
+    response_model=OrderResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def place_order(
+    data: OrderCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    service = OrderService(
+        OrderRepository(db),
+        CartRepository(db),
+        MenuItemRepository(db),
+    )
+
+    return service.place_order(
+        data,
+        current_user,
+    )
+
+
+@router.get(
+    "",
+    response_model=list[OrderListResponse],
+)
+def get_my_orders(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    service = OrderService(
+        OrderRepository(db),
+        CartRepository(db),
+        MenuItemRepository(db),
+    )
+
+    return service.get_user_orders(current_user)
+
+
+@router.get(
+    "/{order_id}",
+    response_model=OrderResponse,
+)
+def get_order(
+    order_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    service = OrderService(
+        OrderRepository(db),
+        CartRepository(db),
+        MenuItemRepository(db),
+    )
+
+    return service.get_order(order_id)

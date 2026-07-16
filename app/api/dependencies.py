@@ -4,6 +4,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
+from app.core.enums import UserRole
 from app.core.security import decode_access_token
 from app.db.session import get_db
 from app.repositories.user_repository import UserRepository
@@ -44,3 +45,51 @@ def get_current_user(
         )
 
     return user
+
+
+# ======================================================
+# CUSTOMER
+# ======================================================
+
+def get_current_customer(
+    current_user=Depends(get_current_user),
+):
+    if current_user.role != UserRole.CUSTOMER:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Customer access required",
+        )
+
+    return current_user
+
+
+# ======================================================
+# RESTAURANT OWNER
+# ======================================================
+
+def get_current_restaurant_owner(
+    current_user=Depends(get_current_user),
+):
+    if current_user.role != UserRole.RESTAURANT_OWNER:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Restaurant owner access required",
+        )
+
+    return current_user
+
+
+# ======================================================
+# ADMIN
+# ======================================================
+
+def get_current_admin(
+    current_user=Depends(get_current_user),
+):
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required",
+        )
+
+    return current_user

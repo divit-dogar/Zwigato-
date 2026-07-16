@@ -1,14 +1,10 @@
-from collections.abc import Generator
+from collections.abc import Generator 
+from sqlalchemy.orm import Session 
+from app.db.database import SessionLocal 
 
-from sqlalchemy.orm import Session
-
-from app.db.database import SessionLocal
-
-
-def get_db() -> Generator[Session, None, None]:
-    db = SessionLocal()
-
-    try:
+def get_db() -> Generator[Session, None, None]: 
+    db = SessionLocal() 
+    try: 
         yield db
-    finally:
+    finally: 
         db.close()

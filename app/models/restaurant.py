@@ -8,6 +8,8 @@ from app.db.base import Base
 from app.models.base_model import TimestampMixin, UUIDMixin
 
 if TYPE_CHECKING:
+    from app.models.menu_category import MenuCategory
+    from app.models.order import Order
     from app.models.user import User
 
 
@@ -58,12 +60,23 @@ class Restaurant(Base, UUIDMixin, TimestampMixin):
     )
 
     owner_id: Mapped[uuid.UUID] = mapped_column(
-    ForeignKey("users.id", ondelete="CASCADE"),
-    nullable=False,
-    index=True,
-
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
 
     owner: Mapped["User"] = relationship(
         back_populates="restaurants",
+        lazy="selectin",
+    )
+
+    categories: Mapped[list["MenuCategory"]] = relationship(
+        back_populates="restaurant",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+    )
+
+    orders: Mapped[list["Order"]] = relationship(
+        back_populates="restaurant",
+        lazy="selectin",
     )

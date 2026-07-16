@@ -9,6 +9,8 @@ from app.models.base_model import TimestampMixin, UUIDMixin
 
 if TYPE_CHECKING:
     from app.models.restaurant import Restaurant
+    from app.models.cart import Cart
+    from app.models.order import Order
 
 
 class User(Base, UUIDMixin, TimestampMixin):
@@ -58,5 +60,17 @@ class User(Base, UUIDMixin, TimestampMixin):
     restaurants: Mapped[list["Restaurant"]] = relationship(
         back_populates="owner",
         cascade="all, delete-orphan",
+        lazy="selectin",
+    )
+
+    cart: Mapped["Cart"] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        uselist=False,
+        lazy="selectin",
+    )
+
+    orders: Mapped[list["Order"]] = relationship(
+        back_populates="user",
         lazy="selectin",
     )

@@ -39,7 +39,11 @@ class AuthService:
 
     def login(self, email: str, password: str) -> dict:
 
+        print("STEP 1")
+
         user = self.repository.get_by_email(email)
+
+        print("STEP 2")
 
         if not user:
             raise HTTPException(
@@ -47,11 +51,15 @@ class AuthService:
                 detail="Invalid email or password",
             )
 
+        print("STEP 3")
+
         if not verify_password(password, user.password):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid email or password",
             )
+
+        print("STEP 4")
 
         access_token = create_access_token(
             data={
@@ -59,6 +67,8 @@ class AuthService:
                 "role": user.role.value,
             }
         )
+
+        print("STEP 5")
 
         return {
             "access_token": access_token,

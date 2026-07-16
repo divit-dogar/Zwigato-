@@ -1,3 +1,7 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+import traceback
+
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.api.dependencies import get_current_user
@@ -59,16 +63,22 @@ def login(
     "/me",
     response_model=UserResponse,
 )
-def get_me(
-    current_user: User = Depends(get_current_user),
+def login(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
 ):
-    return current_user
+    try:
+        repository = UserRepository(db)
+        service = AuthService(repository)
 
+        return service.login(
+            email=form_data.username,
+            password=form_data.password,
+        )
 
-@router.get("/admin-only")
-def admin_only(
-    current_user: User = Depends(require_roles(UserRole.ADMIN)),
-):
-    return {
-        "message": "Welcome Admin!"
-    }
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=500,
+            detail=str(e),
+        )
