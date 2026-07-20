@@ -11,7 +11,7 @@ if TYPE_CHECKING:
     from app.models.menu_category import MenuCategory
     from app.models.order import Order
     from app.models.user import User
-
+    from app.models.review import Review 
 
 class Restaurant(Base, UUIDMixin, TimestampMixin):
     __tablename__ = "restaurants"
@@ -79,4 +79,16 @@ class Restaurant(Base, UUIDMixin, TimestampMixin):
     orders: Mapped[list["Order"]] = relationship(
         back_populates="restaurant",
         lazy="selectin",
+    )
+
+    reviews = relationship(
+    "Review",
+    back_populates="restaurant",
+    cascade="all, delete-orphan",
+    )
+
+    reviews: Mapped[list["Review"]] = relationship(
+    back_populates="restaurant",
+    cascade="all, delete-orphan",
+    lazy="selectin",
     )
