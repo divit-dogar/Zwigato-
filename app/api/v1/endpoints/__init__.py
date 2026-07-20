@@ -7,5 +7,7 @@ from . import (
     dashboard,
     restaurant_orders,
     restaurant_dashboard,
+    reviews,
     restaurants,
 )
+

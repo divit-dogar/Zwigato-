@@ -92,3 +92,9 @@ class Restaurant(Base, UUIDMixin, TimestampMixin):
     cascade="all, delete-orphan",
     lazy="selectin",
     )
+
+    favorites = relationship(
+    "Favorite",
+    back_populates="restaurant",
+    cascade="all, delete-orphan",
+    )

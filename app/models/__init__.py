@@ -7,4 +7,4 @@ from app.models.menu_category import MenuCategory
 from app.models.restaurant import Restaurant
 from app.models.user import User
 from app.models.review import Review
-from app.models.review import Review
+from .favorite import Favorite

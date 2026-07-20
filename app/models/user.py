@@ -86,3 +86,9 @@ class User(Base, UUIDMixin, TimestampMixin):
     cascade="all, delete-orphan",
     lazy="selectin",
     )
+
+    favorites = relationship(
+    "Favorite",
+    back_populates="user",
+    cascade="all, delete-orphan",
+    )
