@@ -40,3 +40,16 @@ Thumbs.db
 
 # macOS
 .DS_Store
+
+
+# Database
+*.db
+
+
+# Coverage
+.coverage
+htmlcov/
+
+# Uploads (optional)
+uploads/*
+!uploads/.gitkeep
