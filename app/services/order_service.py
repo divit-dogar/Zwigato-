@@ -7,7 +7,10 @@ from app.repositories.cart_repository import CartRepository
 from app.repositories.menu_item_repository import MenuItemRepository
 from app.repositories.order_repository import OrderRepository
 from app.schemas.order import OrderCreate
+from app.services.notification_service import NotificationService
 
+from uuid import UUID
+from app.core.enums import OrderStatus
 
 class OrderService:
     def __init__(
@@ -15,10 +18,12 @@ class OrderService:
         order_repository: OrderRepository,
         cart_repository: CartRepository,
         menu_item_repository: MenuItemRepository,
+        notification_service: NotificationService,
     ):
         self.order_repository = order_repository
         self.cart_repository = cart_repository
         self.menu_item_repository = menu_item_repository
+        self.notification_service = notification_service
 
     def get_user_orders(self, user: User):
         return self.order_repository.get_user_orders(user.id)
@@ -94,12 +99,50 @@ class OrderService:
                 price=menu_item.price,
             )
 
-            self.order_repository.create_order_item(order_item)
+        self.order_repository.create_order_item(order_item)
 
         self.cart_repository.clear_cart(cart)
 
         self.order_repository.commit()
 
         self.order_repository.refresh(order)
+        
+        self.notification_service.create_notification(
+            user_id=restaurant.owner_id,
+            title="New Order Received",
+            message=f"You have received a new order from {user.full_name}.",
+        )
+        
+        return order
+    
+    def update_order_status(
+        self,
+        order_id: UUID,
+        order_status: OrderStatus,
+        current_user: User,
+    ):
+        order = self.order_repository.get_by_id(order_id)
+
+        if order is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Order not found",
+            )
+
+        if order.restaurant.owner_id != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You are not allowed to update this order",
+            )
+
+        order.status = order_status
+
+        self.order_repository.save(order)
+
+        self.notification_service.create_notification(
+            user_id=order.user_id,
+            title="Order Status Updated",
+            message=f"Your order is now {order_status.value}.",
+        )
 
         return order

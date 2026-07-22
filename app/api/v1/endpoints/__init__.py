@@ -9,5 +9,7 @@ from . import (
     restaurant_dashboard,
     reviews,
     restaurants,
+    favorites,
+    notifications,
 )
 

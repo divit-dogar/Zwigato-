@@ -8,12 +8,18 @@ from app.db.session import get_db
 from app.models.user import User
 from app.repositories.cart_repository import CartRepository
 from app.repositories.menu_item_repository import MenuItemRepository
+from app.repositories.notification_repository import NotificationRepository
 from app.repositories.order_repository import OrderRepository
 from app.schemas.order import (
     OrderCreate,
     OrderListResponse,
     OrderResponse,
 )
+
+from app.schemas.order_status import OrderStatusUpdate
+from app.api.dependencies import get_current_restaurant_owner
+
+from app.services.notification_service import NotificationService
 from app.services.order_service import OrderService
 
 router = APIRouter(
@@ -36,6 +42,9 @@ def place_order(
         OrderRepository(db),
         CartRepository(db),
         MenuItemRepository(db),
+        NotificationService(
+            NotificationRepository(db),
+        ),
     )
 
     return service.place_order(
@@ -56,6 +65,9 @@ def get_my_orders(
         OrderRepository(db),
         CartRepository(db),
         MenuItemRepository(db),
+        NotificationService(
+            NotificationRepository(db),
+        ),
     )
 
     return service.get_user_orders(current_user)
@@ -74,6 +86,34 @@ def get_order(
         OrderRepository(db),
         CartRepository(db),
         MenuItemRepository(db),
+        NotificationService(
+            NotificationRepository(db),
+        ),
     )
 
     return service.get_order(order_id)
+
+@router.patch(
+    "/{order_id}/status",
+    response_model=OrderResponse,
+)
+def update_order_status(
+    order_id: UUID,
+    data: OrderStatusUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_restaurant_owner),
+):
+    service = OrderService(
+        OrderRepository(db),
+        CartRepository(db),
+        MenuItemRepository(db),
+        NotificationService(
+            NotificationRepository(db),
+        ),
+    )
+
+    return service.update_order_status(
+        order_id=order_id,
+        order_status=data.status,
+        current_user=current_user,
+    )

@@ -7,11 +7,13 @@ from app.core.enums import UserRole
 from app.db.base import Base
 from app.models.base_model import TimestampMixin, UUIDMixin
 
+
 if TYPE_CHECKING:
     from app.models.restaurant import Restaurant
     from app.models.cart import Cart
     from app.models.order import Order
     from app.models.review import Review
+    from app.models.notification import Notification
 
 class User(Base, UUIDMixin, TimestampMixin):
     __tablename__ = "users"
@@ -89,6 +91,11 @@ class User(Base, UUIDMixin, TimestampMixin):
 
     favorites = relationship(
     "Favorite",
+    back_populates="user",
+    cascade="all, delete-orphan",
+    )
+
+    notifications: Mapped[list["Notification"]] = relationship(
     back_populates="user",
     cascade="all, delete-orphan",
     )
