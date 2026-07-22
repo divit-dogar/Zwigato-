@@ -96,4 +96,9 @@ class OrderRepository:
             .order_by(Order.created_at.desc())
             .all()
         )
-        
+    
+    def save(self, order):
+        self.db.add(order)
+        self.db.commit()
+        self.db.refresh(order)
+        return order
