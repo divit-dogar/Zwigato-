@@ -3,8 +3,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 
 from sqlalchemy.orm import Session
-
-from app.api.dependencies import get_current_user
+from app.repositories.notification_repository import NotificationRepository
+from app.services.notification_service import NotificationService
+from app.api.dependencies import get_current_restaurant_owner
 from app.db.session import get_db
 from app.models.user import User
 from app.repositories.restaurant_order_repository import (
@@ -27,9 +28,13 @@ router = APIRouter(
 
 def get_service(
     db: Session = Depends(get_db),
-):
-    repository = RestaurantOrderRepository(db)
-    return RestaurantOrderService(repository)
+)-> RestaurantOrderService:
+    return RestaurantOrderService(
+        repository=RestaurantOrderRepository(db),
+        notification_service=NotificationService(
+            NotificationRepository(db),
+        ),
+    )
 
 
 @router.get(
@@ -37,7 +42,7 @@ def get_service(
     response_model=list[RestaurantOrderResponse],
 )
 def get_orders(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_restaurant_owner),
     service: RestaurantOrderService = Depends(get_service),
 ):
     return service.get_owner_orders(current_user)
@@ -49,7 +54,7 @@ def get_orders(
 )
 def get_order(
     order_id: UUID,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_restaurant_owner),
     service: RestaurantOrderService = Depends(get_service),
 ):
     return service.get_order(
@@ -64,7 +69,7 @@ def get_order(
 )
 def accept_order(
     order_id: UUID,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_restaurant_owner),
     service: RestaurantOrderService = Depends(get_service),
 ):
     return service.accept_order(
@@ -79,7 +84,7 @@ def accept_order(
 )
 def reject_order(
     order_id: UUID,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_restaurant_owner),
     service: RestaurantOrderService = Depends(get_service),
 ):
     return service.reject_order(
@@ -95,7 +100,7 @@ def reject_order(
 def update_status(
     order_id: UUID,
     data: OrderStatusUpdate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_restaurant_owner),
     service: RestaurantOrderService = Depends(get_service),
 ):
     order = service.update_status(

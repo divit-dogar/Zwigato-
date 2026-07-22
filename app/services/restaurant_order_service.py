@@ -7,14 +7,16 @@ from app.models.user import User
 from app.repositories.restaurant_order_repository import (
     RestaurantOrderRepository,
 )
-
+from app.services.notification_service import NotificationService
 
 class RestaurantOrderService:
     def __init__(
         self,
         repository: RestaurantOrderRepository,
+        notification_service: NotificationService,
     ):
         self.repository = repository
+        self.notification_service = notification_service
 
     def get_owner_orders(
         self,
@@ -63,8 +65,14 @@ class RestaurantOrderService:
             )
 
         order.status = OrderStatus.ACCEPTED
+        order = self.repository.update(order)
 
-        return self.repository.update(order)
+        self._notify_customer(
+            order,
+            title="Order Accepted",
+            message="Your order has been accepted by the restaurant.",
+        )
+        return order
 
     def reject_order(
         self,
@@ -80,8 +88,15 @@ class RestaurantOrderService:
             )
 
         order.status = OrderStatus.CANCELLED
+        order = self.repository.update(order)
 
-        return self.repository.update(order)
+        self._notify_customer(
+            order,
+            title="Order Cancelled",
+            message="Your order was rejected by the restaurant.",
+        )
+
+        return order
 
     def update_status(
         self,
@@ -107,5 +122,33 @@ class RestaurantOrderService:
             )
 
         order.status = new_status
+        order = self.repository.update(order)
 
-        return self.repository.update(order)
+        status_messages = {
+            OrderStatus.PREPARING: "The restaurant is preparing your order.",
+            OrderStatus.READY: "Your order is ready.",
+            OrderStatus.OUT_FOR_DELIVERY: "Your order is out for delivery.",
+            OrderStatus.DELIVERED: "Your order has been delivered.",
+        }
+
+        self._notify_customer(
+            order,
+            title="Order Status Updated",
+            message=status_messages.get(
+                new_status,
+                f"Your order status is now {new_status.value}.",
+            ),
+        )
+
+        return order
+    def _notify_customer(
+        self,
+        order,
+        title: str,
+        message: str,
+    ) -> None:
+        self.notification_service.create_notification(
+            user_id=order.user_id,
+            title=title,
+            message=message,
+        )

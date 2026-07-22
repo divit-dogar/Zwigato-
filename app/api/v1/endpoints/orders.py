@@ -15,10 +15,6 @@ from app.schemas.order import (
     OrderListResponse,
     OrderResponse,
 )
-
-from app.schemas.order_status import OrderStatusUpdate
-from app.api.dependencies import get_current_restaurant_owner
-
 from app.services.notification_service import NotificationService
 from app.services.order_service import OrderService
 
@@ -87,33 +83,7 @@ def get_order(
         CartRepository(db),
         MenuItemRepository(db),
         NotificationService(
-            NotificationRepository(db),
+        NotificationRepository(db),
         ),
     )
-
     return service.get_order(order_id)
-
-@router.patch(
-    "/{order_id}/status",
-    response_model=OrderResponse,
-)
-def update_order_status(
-    order_id: UUID,
-    data: OrderStatusUpdate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_restaurant_owner),
-):
-    service = OrderService(
-        OrderRepository(db),
-        CartRepository(db),
-        MenuItemRepository(db),
-        NotificationService(
-            NotificationRepository(db),
-        ),
-    )
-
-    return service.update_order_status(
-        order_id=order_id,
-        order_status=data.status,
-        current_user=current_user,
-    )

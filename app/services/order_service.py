@@ -112,37 +112,4 @@ class OrderService:
             title="New Order Received",
             message=f"You have received a new order from {user.full_name}.",
         )
-        
-        return order
-    
-    def update_order_status(
-        self,
-        order_id: UUID,
-        order_status: OrderStatus,
-        current_user: User,
-    ):
-        order = self.order_repository.get_by_id(order_id)
-
-        if order is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Order not found",
-            )
-
-        if order.restaurant.owner_id != current_user.id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You are not allowed to update this order",
-            )
-
-        order.status = order_status
-
-        self.order_repository.save(order)
-
-        self.notification_service.create_notification(
-            user_id=order.user_id,
-            title="Order Status Updated",
-            message=f"Your order is now {order_status.value}.",
-        )
-
         return order
