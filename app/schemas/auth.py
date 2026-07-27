@@ -1,5 +1,8 @@
 from uuid import UUID
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+from app.core.enums import UserRole
 
 
 class UserRegister(BaseModel):
@@ -24,9 +27,12 @@ class TokenPayload(BaseModel):
 
 
 class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     full_name: str
     email: EmailStr
     phone: str
-
-    model_config = ConfigDict(from_attributes=True)
+    role: UserRole
+    is_active: bool
+    is_verified: bool

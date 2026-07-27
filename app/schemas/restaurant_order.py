@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from app.core.enums import (
     OrderStatus,
@@ -11,6 +11,8 @@ from app.core.enums import (
 
 
 class RestaurantOrderResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
 
     user_id: UUID
@@ -28,9 +30,6 @@ class RestaurantOrderResponse(BaseModel):
     payment_method: PaymentMethod
 
     created_at: datetime
-
-    class Config:
-        from_attributes = True
 
 
 class OrderStatusUpdate(BaseModel):
