@@ -27,6 +27,7 @@ alembic/__pycache__/
 .idea/
 
 # Logs
+logs/
 *.log
 
 # Environment variables
