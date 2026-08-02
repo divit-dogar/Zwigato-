@@ -1,30 +1,32 @@
-<<<<<<< HEAD
-=======
 # 🍔 Zwigato Backend
 
-A Food Ordering REST API built with **FastAPI** and **PostgreSQL**.
-The project follows a layered backend architecture and includes authentication, restaurant management, menu management, cart, orders, reviews, favorites, and notifications.
+A **Food Ordering REST API** built with **FastAPI** and **PostgreSQL**.
+
+Zwigato is a backend project that demonstrates how a food delivery application can handle authentication, restaurants, menus, carts, orders, reviews, favorites, notifications, and other common backend operations.
 
 ---
 
 ## 📖 Overview
 
-Zwigato Backend is a REST API created to understand how a real food-delivery backend works.
+Zwigato Backend is a REST API created to practice and understand real-world backend development using FastAPI.
 
-The project follows common backend development practices such as:
+The project follows a layered architecture and uses common backend practices such as:
 
+* REST API development
 * Layered architecture
 * Dependency injection
 * Repository pattern
 * Service layer
 * JWT authentication
 * Role-based authorization
-* Database migrations using Alembic
+* PostgreSQL database
+* SQLAlchemy ORM
+* Alembic migrations
 * Nginx reverse proxy
-* Logging
-* Rate limiting
+* API rate limiting
+* Logging and error handling
 
-The project is mainly built for learning, backend practice, portfolio development, and interview preparation.
+The project is mainly built for backend learning, portfolio development, and interview preparation.
 
 ---
 
@@ -32,14 +34,14 @@ The project is mainly built for learning, backend practice, portfolio developmen
 
 ## 🔐 Authentication & Authorization
 
-* User registration
-* User login
-* JWT authentication
-* OAuth2 password flow
-* Password hashing using bcrypt
+* User Registration
+* User Login
+* JWT Authentication
+* OAuth2 Password Flow
+* Password Hashing using bcrypt
 * Role-Based Access Control (RBAC)
 
-Roles:
+Roles include:
 
 * Admin
 * Restaurant Owner
@@ -49,39 +51,39 @@ Roles:
 
 ## 🍽 Restaurant Management
 
-* Create restaurant
-* Update restaurant
-* Delete restaurant
-* View restaurant details
+* Create Restaurant
+* Update Restaurant
+* Delete Restaurant
+* View Restaurant Details
 
 ---
 
 ## 📋 Menu Management
 
-* Menu categories
-* Menu items
-* Restaurant-specific menus
+* Menu Categories
+* Menu Items
+* Restaurant-specific Menus
 
 ---
 
 ## 🛒 Cart Management
 
-* Add items to cart
-* Update item quantity
-* Remove items
-* Clear cart
+* Add Items to Cart
+* Update Quantity
+* Remove Items
+* Clear Cart
 
 ---
 
 ## 📦 Order Management
 
-* Place order
-* View customer order history
-* Restaurant order dashboard
-* Accept or reject orders
-* Update order status
+* Place Order
+* Customer Order History
+* Restaurant Order Dashboard
+* Accept / Reject Orders
+* Update Order Status
 
-Order status workflow:
+Order workflow:
 
 ```text
 Pending
@@ -103,26 +105,26 @@ Orders can also be cancelled when required.
 
 ## ⭐ Reviews
 
-* Add review
-* Update review
-* Delete review
+* Add Review
+* Update Review
+* Delete Review
 
 ---
 
 ## ❤️ Favorites
 
-* Add favorite restaurant
-* Remove favorite restaurant
-* View favorite restaurants
+* Add Favorite Restaurant
+* Remove Favorite Restaurant
+* View Favorite Restaurants
 
 ---
 
 ## 🔔 Notifications
 
-* New order notifications
-* Order status updates
-* Mark notification as read
-* Delete notification
+* New Order Notifications
+* Order Status Updates
+* Mark Notification as Read
+* Delete Notification
 
 ---
 
@@ -146,16 +148,19 @@ Service Layer
 Repository Layer
    │
    ▼
+SQLAlchemy ORM
+   │
+   ▼
 PostgreSQL Database
 ```
 
-Each layer has a separate responsibility, which makes the application easier to maintain and extend.
+Each layer has a separate responsibility, which helps keep the application easier to maintain, test, and extend.
 
 ---
 
 # 🌐 Nginx
 
-Nginx is used in front of the FastAPI application as a reverse proxy.
+Nginx is used as a reverse proxy in front of the FastAPI application.
 
 Request flow:
 
@@ -169,17 +174,17 @@ Nginx :80
 FastAPI :8000
 ```
 
-Currently learned/configured Nginx concepts include:
+Nginx configuration currently covers:
 
-* Reverse proxy
-* Proxy headers
-* Access logs
-* Error logs
-* General API rate limiting
-* Authentication endpoint rate limiting
-* HTTP 429 handling
-* Proxy timeouts
-* HTTP/1.1 proxying
+* Reverse Proxy
+* Proxy Headers
+* Access Logs
+* Error Logs
+* API Rate Limiting
+* Authentication Rate Limiting
+* Custom HTTP 429 Response
+* Proxy Timeouts
+* HTTP/1.1 Proxying
 
 Example:
 
@@ -209,7 +214,7 @@ http://127.0.0.1:8000/docs
 | Password Hashing   | Passlib / bcrypt   |
 | Reverse Proxy      | Nginx              |
 | API Documentation  | Swagger UI / ReDoc |
-| Testing            | Pytest             |
+| Version Control    | Git & GitHub       |
 
 ---
 
@@ -230,16 +235,22 @@ Zwigato/
 │
 ├── migrations/
 ├── logs/
+├── nginx/
+│   └── nginx.conf
+│
 ├── requirements.txt
 ├── README.md
-└── .env.example
+├── .env.example
+└── .gitignore
 ```
+
+> The exact structure may change as new features are added.
 
 ---
 
 # ⚙️ Installation
 
-## Clone Repository
+## 1. Clone the Repository
 
 ```bash
 git clone https://github.com/divit-dogar/Zwigato-.git
@@ -248,7 +259,7 @@ cd Zwigato-
 
 ---
 
-## Create Virtual Environment
+## 2. Create Virtual Environment
 
 ```bash
 python -m venv .venv
@@ -256,18 +267,18 @@ python -m venv .venv
 
 ---
 
-## Activate Virtual Environment
-
-### Windows PowerShell
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
+## 3. Activate Virtual Environment
 
 ### Windows CMD
 
 ```cmd
 .venv\Scripts\activate
+```
+
+### Windows PowerShell
+
+```powershell
+.venv\Scripts\Activate.ps1
 ```
 
 ### Git Bash
@@ -284,7 +295,7 @@ source .venv/bin/activate
 
 ---
 
-## Install Dependencies
+## 4. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -312,19 +323,30 @@ SECRET_KEY=your-secret-key
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 
-REDIS_HOST=localhost
-REDIS_PORT=6379
-
 LOG_LEVEL=INFO
 ```
 
 Do not commit the real `.env` file to GitHub.
 
+Use `.env.example` to show which variables are required without exposing secrets.
+
 ---
 
 # 🗄 Database Migration
 
-Run all available Alembic migrations:
+Run the available Alembic migrations:
+
+```bash
+alembic upgrade head
+```
+
+To create a new migration:
+
+```bash
+alembic revision --autogenerate -m "migration message"
+```
+
+Then apply it:
 
 ```bash
 alembic upgrade head
@@ -346,7 +368,7 @@ Application:
 http://127.0.0.1:8000
 ```
 
-Swagger documentation:
+Swagger Documentation:
 
 ```text
 http://127.0.0.1:8000/docs
@@ -358,17 +380,39 @@ ReDoc:
 http://127.0.0.1:8000/redoc
 ```
 
-When Nginx is running, Swagger can also be accessed through:
+---
+
+# 🌐 Run Through Nginx
+
+When FastAPI and Nginx are both running:
+
+```text
+http://localhost
+```
+
+Swagger through Nginx:
 
 ```text
 http://localhost/docs
+```
+
+Request flow:
+
+```text
+Browser
+   ↓
+Nginx :80
+   ↓
+FastAPI :8000
+   ↓
+PostgreSQL
 ```
 
 ---
 
 # 📌 API Modules
 
-Current application modules include:
+The backend currently contains or is designed around the following modules:
 
 * Authentication
 * Users
@@ -384,20 +428,36 @@ Current application modules include:
 
 ---
 
+# 🔒 Security
+
+The backend includes security-related features such as:
+
+* Password Hashing
+* JWT Access Tokens
+* OAuth2 Authentication
+* Role-Based Authorization
+* Nginx Rate Limiting
+* Authentication Endpoint Rate Limiting
+
+Sensitive values such as database credentials and secret keys are stored using environment variables.
+
+---
+
 # 🚀 Future Improvements
 
-Some features that can be added in the future:
+Planned improvements include:
 
-* Docker support
-* Redis caching
-* Payment gateway integration
-* Email notifications
-* WebSocket notifications
-* More unit and integration tests
-* CI/CD pipeline
-* HTTPS / SSL configuration
-* Nginx load balancing
-* Cloud deployment
+* Redis Caching
+* Docker Support
+* Payment Gateway Integration
+* Email Notifications
+* WebSocket Notifications
+* Unit Tests
+* Integration Tests
+* CI/CD Pipeline
+* HTTPS / SSL
+* Nginx Load Balancing
+* Cloud Deployment
 
 ---
 
@@ -407,15 +467,17 @@ Some features that can be added in the future:
 
 Backend Developer
 
-### Skills
+### Skills Used
 
 * Python
 * FastAPI
 * PostgreSQL
 * SQLAlchemy
+* Alembic
 * REST APIs
 * JWT Authentication
 * Nginx
+* Git & GitHub
 
 GitHub Repository:
 
@@ -428,4 +490,3 @@ https://github.com/divit-dogar/Zwigato-.git
 ## ⭐ Support
 
 If you find this project useful, consider giving the repository a ⭐ on GitHub.
->>>>>>> 585f97c (docs: add README and environment example)
