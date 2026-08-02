@@ -16,3 +16,9 @@ def health():
     return {
         "status": "healthy"
     }
+
+@app.get("/")
+def root():
+    return {
+        "message": "Zwigato API is running through Nginx"
+    }
