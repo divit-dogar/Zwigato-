@@ -195,7 +195,7 @@ DEBUG=True
 HOST=127.0.0.1
 PORT=8000
 
-DATABASE_URL=postgresql://username:password@localhost:5432/zwigato
+DATABASE_URL=postgresql://postgres:dogar2003@localhost:5432/zwigato
 
 SECRET_KEY=your-secret-key
 ALGORITHM=HS256
