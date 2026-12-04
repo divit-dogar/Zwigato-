@@ -8,12 +8,14 @@ from app.db.session import get_db
 from app.models.user import User
 from app.repositories.cart_repository import CartRepository
 from app.repositories.menu_item_repository import MenuItemRepository
+from app.repositories.notification_repository import NotificationRepository
 from app.repositories.order_repository import OrderRepository
 from app.schemas.order import (
     OrderCreate,
     OrderListResponse,
     OrderResponse,
 )
+from app.services.notification_service import NotificationService
 from app.services.order_service import OrderService
 
 router = APIRouter(
@@ -36,6 +38,9 @@ def place_order(
         OrderRepository(db),
         CartRepository(db),
         MenuItemRepository(db),
+        NotificationService(
+            NotificationRepository(db),
+        ),
     )
 
     return service.place_order(
@@ -56,6 +61,9 @@ def get_my_orders(
         OrderRepository(db),
         CartRepository(db),
         MenuItemRepository(db),
+        NotificationService(
+            NotificationRepository(db),
+        ),
     )
 
     return service.get_user_orders(current_user)
@@ -74,6 +82,8 @@ def get_order(
         OrderRepository(db),
         CartRepository(db),
         MenuItemRepository(db),
+        NotificationService(
+        NotificationRepository(db),
+        ),
     )
-
     return service.get_order(order_id)

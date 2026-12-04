@@ -9,7 +9,10 @@ from app.api.v1.endpoints import (
     dashboard,
     restaurant_orders,
     restaurant_dashboard,
+    reviews,
     restaurants,
+    favorites,
+    notifications,
 )
 
 api_router = APIRouter()
@@ -23,3 +26,6 @@ api_router.include_router(orders.router)
 api_router.include_router(restaurant_dashboard.router)
 api_router.include_router(dashboard.router)
 api_router.include_router(restaurant_orders.router)
+api_router.include_router(reviews.router)
+api_router.include_router(favorites.router)
+api_router.include_router(notifications.router)
